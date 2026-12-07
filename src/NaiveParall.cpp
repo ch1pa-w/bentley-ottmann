@@ -30,11 +30,11 @@ bool NaiveParallel::check_intersection(const Segment& s1, const Segment& s2, Poi
     return false;
 }
 
-void NaiveParallel::worker_task(int start_idx, int end_idx) {
+void NaiveParallel::worker_task(int first_row, int step) {
     std::vector<Point> local_intersections;
     int n = segs.size();
 
-    for (int i = start_idx; i < end_idx; i++) {
+    for (int i = first_row; i < n; i += step) {
         for (int j = i + 1; j < n; j++) {
             Point tmp_p;
             if(check_intersection(segs[i], segs[j], tmp_p)) local_intersections.push_back(tmp_p);
@@ -46,17 +46,12 @@ void NaiveParallel::worker_task(int start_idx, int end_idx) {
 }
 
 void NaiveParallel::solve(int num_threads) {
-    n_threads = num_threads;
-    int n = segs.size();
-    int chunk_size = n / num_threads;
+    n_threads = std::max(1, num_threads);
 
     std::vector<std::thread> workers;
 
-    for (int t = 0; t < num_threads; t++) {
-        int start = t * chunk_size;
-        int end = (t == num_threads - 1) ? n : start + chunk_size;
-
-        workers.emplace_back(&NaiveParallel::worker_task, this, start, end);
+    for (int t = 0; t < n_threads; t++) {
+        workers.emplace_back(&NaiveParallel::worker_task, this, t, n_threads);
     }
 
     for (std::thread& worker_thread : workers) {

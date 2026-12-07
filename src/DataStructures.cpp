@@ -4,19 +4,19 @@ double GLOBAL_CURR_X = .0;
 
 int orientation(Point p, Point q, Point r) {
     double val = (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
-    if (val == 0) return 0;
-    return (val > 1e-9) ? 1 : 2;
+    if (std::abs(val) < 1e-9) return 0;
+    return (val > 0) ? 1 : 2;
 }
 
-event::event() : t(e), s1(0), s2(0), x(0), y(0) {}
+event::event() : t(EventType::End), s1(0), s2(0), x(0), y(0) {}
 
-event::event(event_type tt, int ss1, int ss2, double xx, double yy)
+event::event(EventType tt, int ss1, int ss2, double xx, double yy)
     : t(tt), s1(ss1), s2(ss2), x(xx), y(yy) {}
 
-bool event::operator>(const event& e) const{
-    if (std::abs(x - e.x) > 1e-9) return x > e.x;
-    if (std::abs(y - e.y) > 1e-9) return y > e.y;
-    return t > e.t;
+bool event::operator>(const event& other) const{
+    if (std::abs(x - other.x) > 1e-9) return x > other.x;
+    if (std::abs(y - other.y) > 1e-9) return y > other.y;
+    return t > other.t;
 }
 
 Point::Point() : x(0), y(0){}

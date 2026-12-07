@@ -3,18 +3,18 @@
 
 extern double GLOBAL_CURR_X;
 
-enum event_type {e, c, b};
+enum class EventType { End, Cross, Begin };
 
 class event{
 public:
-    event_type t;
+    EventType t;
     int s1, s2;
     double x, y;
 
     event();
-    event(event_type tt, const int ss1, const int ss2, double xx, double yy);
+    event(EventType tt, int ss1, int ss2, double xx, double yy);
 
-    bool operator>(const event& e) const;
+    bool operator>(const event& other) const;
 };
 
 class Point {

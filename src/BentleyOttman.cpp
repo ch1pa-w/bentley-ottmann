@@ -31,16 +31,16 @@ void BentleyOttman::check_intersection(const Segment& s1, const Segment& s2, dou
             double iy = (a1 * c2 - a2 * c1) / det;
 
             if (ix > currX  || (std::abs(ix - currX) < 1e-9)) {
-                event_queue.push(event(c, s1.id, s2.id, ix, iy));
+                event_queue.push(event(EventType::Cross, s1.id, s2.id, ix, iy));
             }
         }
     }
 }
 
 void BentleyOttman::solve() {
-    for (int i = 0; i < segs.size(); i++) {
-        event_queue.push(event(b, segs[i].id, -1, segs[i].left.x, segs[i].left.y));
-        event_queue.push(event(e, segs[i].id, -1, segs[i].right.x, segs[i].right.y));
+    for (std::size_t i = 0; i < segs.size(); i++) {
+        event_queue.push(event(EventType::Begin, segs[i].id, -1, segs[i].left.x, segs[i].left.y));
+        event_queue.push(event(EventType::End, segs[i].id, -1, segs[i].right.x, segs[i].right.y));
     }
 
     while (!event_queue.empty()) {
@@ -48,28 +48,25 @@ void BentleyOttman::solve() {
         event_queue.pop();
         GLOBAL_CURR_X = curr_event.x;
 
-        if (curr_event.t == b) {
+        if (curr_event.t == EventType::Begin) {
             Segment seg = segs[curr_event.s1];
             active_segs.insert(seg, seg.id);
-            // active_segs.printCount();
             int pred = active_segs.getPredecessor(seg);
             int succ = active_segs.getSuccessor(seg);
 
             if (pred != -1) check_intersection(seg, segs[pred], curr_event.x);
             if (succ != -1) check_intersection(seg, segs[succ], curr_event.x);
         }
-        else if (curr_event.t == e) {
+        else if (curr_event.t == EventType::End) {
             Segment seg = segs[curr_event.s1];
 
             int pred = active_segs.getPredecessor(seg);
             int succ = active_segs.getSuccessor(seg);
 
             if (pred != -1 && succ != -1) check_intersection(segs[pred], segs[succ], curr_event.x);
-            // GLOBAL_CURR_X = curr_event.x - 1e-9;
             active_segs.remove(seg);
-            // active_segs.printCount();
         }
-        else if (curr_event.t == c) {
+        else if (curr_event.t == EventType::Cross) {
             intersections.push_back(Point(curr_event.x, curr_event.y));
 
             Segment s1 = segs[curr_event.s1];
@@ -77,16 +74,12 @@ void BentleyOttman::solve() {
 
             GLOBAL_CURR_X = curr_event.x - 1e-9;
             active_segs.remove(s1);
-            // active_segs.printCount();
             active_segs.remove(s2);
-            // active_segs.printCount();
 
             GLOBAL_CURR_X = curr_event.x + 1e-9 ;
 
             active_segs.insert(s1, s1.id);
-            // active_segs.printCount();
             active_segs.insert(s2, s2.id);
-            // active_segs.printCount();
 
             int pred_s1 = active_segs.getPredecessor(s1);
             int succ_s1 = active_segs.getSuccessor(s1);
@@ -105,7 +98,7 @@ void BentleyOttman::solve() {
 
 void BentleyOttman::printInters() {
     std::sort(intersections.begin(), intersections.end());
-    std::cout << "\nBentley-Ottman Result" << std::endl;
+    std::cout << "\nBentley-Ottmann Result" << std::endl;
     std::cout << intersections.size() << std::endl;
     for(Point p : intersections) {
         std::cout << "x = " << p.x << " y = "<< p.y << std::endl;

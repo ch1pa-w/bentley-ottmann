@@ -121,29 +121,31 @@ public:
     AVLTree() : root(nullptr), count(0) {}
     ~AVLTree() { clear(); }
 
+    AVLTree(const AVLTree&) = delete;
+    AVLTree& operator=(const AVLTree&) = delete;
+
     void insert(Key k, Value v) {
         bool added = false;
         root = recursiveInsert(root, k, v, added);
         if (added) ++count;
     }
 
-    void remove(Key k) {
+    bool remove(Key k) {
         bool removed = false;
         root = recursiveRemove(root, k, removed);
-        if (!removed) {std::cout << "Key " << k.getY(GLOBAL_CURR_X) << " not found\n"; return;}
-        --count;
+        if (removed) --count;
+        return removed;
     }
 
-    Value find(Key k) {
+    bool contains(Key k) const {
         Node* temp = root;
         while (temp) {
             if (k < temp->key) temp = temp->left;
             else if (k > temp->key) temp = temp->right;
-            else return temp->value;
+            else return true;
         }
-        std::cout << "Key not found\n"; return;
+        return false;
     }
-    // NEW FOR Bentley-Ottman
     int getSuccessor(Key k) {
         Node* curr = root;
         Node* successor = 0;

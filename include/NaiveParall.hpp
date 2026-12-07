@@ -11,7 +11,7 @@ class NaiveParallel {
     std::vector<Point> intersections;
     std::mutex mtx;
     const std::vector<Segment>& segs;
-    void worker_task(int start_idx, int end_idx);
+    void worker_task(int first_row, int step);
     int n_threads;
 public:
     NaiveParallel(const std::vector<Segment>& segments);
